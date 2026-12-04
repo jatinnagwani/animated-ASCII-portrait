@@ -3,25 +3,93 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Animated ASCII Portrait</title>
+  <meta name="theme-color" content="#050609" />
+  <title>ASCII.SOUL — Portraits, Reimagined</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <canvas id="portrait" aria-label="An animated portrait drawn with ASCII characters"></canvas>
 
-  <!-- Shown only when no photo is embedded yet -->
   <div id="welcome" hidden>
-    <h1>Animated ASCII Portrait</h1>
-    <p>Turn any photo into a living, breathing portrait made of characters.<br />
-       Your photo stays on your computer: nothing is uploaded.</p>
-    <label class="button">Choose a photo<input id="picker" type="file" accept="image/*" hidden /></label>
-    <p class="small">or drop one anywhere on this page</p>
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand-mark">A.</span>
+        <span>ASCII<span class="brand-accent">.SOUL</span></span>
+      </a>
+
+      <div class="status">
+        <span class="status-dot"></span>
+        100% LOCAL · PRIVATE
+      </div>
+    </header>
+
+    <main class="hero">
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span>
+        THE ART OF BEING HUMAN
+        <span class="eyebrow-line"></span>
+      </div>
+
+      <h1>
+        YOUR FACE.<br />
+        <span class="gradient-text">A DIFFERENT</span><br />
+        KIND OF ART.
+      </h1>
+
+      <p class="hero-copy">
+        Turn a photograph into a living portrait made of characters.
+        Every pixel has a story. Every character has a place.
+      </p>
+
+      <label class="button" for="picker">
+        <span class="upload-icon">↑</span>
+        Choose your portrait
+        <input id="picker" type="file" accept="image/*" hidden />
+      </label>
+
+      <p class="drop-hint">OR DROP AN IMAGE ANYWHERE ON THE PAGE</p>
+    </main>
+
+    <footer class="bottom-bar">
+      <span>MADE OF PIXELS & POSSIBILITY</span>
+      <span class="bottom-center">NO UPLOADS. NO ACCOUNTS. JUST ART.</span>
+      <span>EST. 2026</span>
+    </footer>
   </div>
 
   <div id="toast" hidden></div>
 
+<div id="controls" hidden>
+  <div class="control-brand">ASCII<span>.SOUL</span></div>
+
+  <label>
+    STYLE
+    <select id="ascii-style">
+      <option value="classic">Classic</option>
+      <option value="dense">Dense</option>
+      <option value="minimal">Minimal</option>
+    </select>
+  </label>
+
+  <label>
+    COLOR
+    <select id="ascii-color">
+      <option value="original">Original</option>
+      <option value="emerald">Emerald</option>
+      <option value="ice">Ice</option>
+      <option value="sunset">Sunset</option>
+    </select>
+  </label>
+
+  <div class="control-actions">
+    <button id="theme-toggle">Theme</button>
+    <button id="motion-toggle">Motion: On</button>
+    <button id="restart-animation">Restart</button>
+    <button id="export-image">Export PNG ↗</button>
+  </div>
+</div>
+
   <script src="portrait.js"></script>
-  <!-- Your own photo + settings (created by tools/embed-photo.js, never committed) -->
   <script src="my-portrait.js" onerror="this.remove()"></script>
   <script src="animated-ascii.js"></script>
 </body>
