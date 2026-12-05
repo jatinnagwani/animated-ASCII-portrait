@@ -9,6 +9,12 @@
 </head>
 <body>
   <canvas id="portrait" aria-label="An animated portrait drawn with ASCII characters"></canvas>
+  <button id="mobile-controls-toggle"
+        aria-label="Open controls"
+        aria-expanded="false"
+        hidden>
+  ☰
+</button>
 
   <div id="welcome" hidden>
     <header class="topbar">
@@ -87,6 +93,16 @@
     <button id="restart-animation">Restart</button>
     <button id="export-image">Export PNG ↗</button>
   </div>
+
+  <div class="shortcut-guide">
+  <span>KEYBOARD SHORTCUTS</span>
+  <span><kbd>T</kbd> Theme</span>
+  <span><kbd>S</kbd> Save PNG</span>
+  <span><kbd>R</kbd> Restart</span>
+  <span><kbd>C</kbd> Calibrate</span>
+  <span><kbd>D</kbd> Debug</span>
+  <span><kbd>Esc</kbd> Exit calibration</span>
+</div>
 </div>
 
   <script src="portrait.js"></script>

@@ -298,19 +298,19 @@ body[data-theme="paper"] {
 /* ── Floating control panel ── */
 #controls {
   position: fixed;
-  z-index: 10;
-  top: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(720px, calc(100% - 36px));
-  padding: 14px 16px;
+  z-index: 100;
+  top: 50%;
+  right: 18px;
+  left: auto;
+  transform: translateY(-50%);
+  width: 210px;
+  padding: 18px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
   color: #e8eee9;
-  background: rgba(10, 16, 15, 0.86);
+  background: rgba(10, 16, 15, 0.9);
   border: 1px solid rgba(180, 220, 195, 0.15);
   border-radius: 16px;
   backdrop-filter: blur(18px);
@@ -384,17 +384,65 @@ body[data-theme="paper"] {
   background: #d0f2d9;
 }
 
-/* Mobile layout */
+/* Mobile control dock */
 @media (max-width: 600px) {
   #controls {
+    position: fixed;
     top: auto;
-    bottom: 12px;
-    width: calc(100% - 24px);
-    padding: 12px;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    transform: none;
+    width: auto;
+    max-height: 42vh;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
     gap: 10px;
-    justify-content: space-between;
-    border-radius: 14px;
+    padding: 14px;
+    border-radius: 16px;
   }
+
+  #controls .control-brand {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  #controls label {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #controls select {
+    width: 100%;
+  }
+
+  #controls .control-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  #controls .control-actions button {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  #controls .shortcut-guide {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    width: 100%;
+  }
+
+  #controls .shortcut-guide > span:first-child {
+    grid-column: 1 / -1;
+  }
+}
 
   .control-brand {
     width: 100%;
@@ -418,5 +466,153 @@ body[data-theme="paper"] {
 
   .control-actions button {
     min-height: 40px;
+  }
+
+
+
+.shortcut-guide {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  color: #9299a8;
+  font-size: 11px;
+}
+
+.shortcut-guide kbd {
+  display: inline-block;
+  padding: 3px 6px;
+  margin-right: 4px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 5px;
+  color: #dce5e9;
+  font-family: monospace;
+}
+
+/* Desktop: vertical control panel on the right */
+
+  #controls .control-brand {
+    text-align: center;
+    width: 100%;
+  }
+
+  #controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+  }
+
+  #controls select {
+    width: 100%;
+  }
+
+  #controls .control-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+    width: 100%;
+  }
+
+  #controls .control-actions button {
+    width: 100%;
+  }
+
+  #controls .shortcut-guide {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    width: 100%;
+  }
+
+  /* Mobile menu toggle */
+#mobile-controls-toggle {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  #mobile-controls-toggle {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 120;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(180, 220, 195, 0.25);
+    border-radius: 12px;
+    background: rgba(10, 16, 15, 0.9);
+    color: #b9e5c5;
+    font-size: 23px;
+    cursor: pointer;
+    backdrop-filter: blur(15px);
+  }
+
+  #mobile-controls-toggle[hidden] {
+    display: none;
+  }
+
+  #controls {
+    display: none;
+    position: fixed;
+    top: 68px;
+    right: 12px;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: min(320px, calc(100vw - 24px));
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+  }
+
+  #controls.is-open {
+    display: grid;
+  }
+
+  #controls .control-brand {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  #controls label {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #controls select {
+    width: 100%;
+  }
+
+  #controls .control-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  #controls .control-actions button {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  #controls .shortcut-guide {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 9px;
+  }
+
+  #controls .shortcut-guide > span:first-child {
+    grid-column: 1 / -1;
   }
 }

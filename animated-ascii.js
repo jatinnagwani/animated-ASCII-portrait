@@ -13,7 +13,13 @@
 
   // ---------- Settings you can tweak ----------
   // Light → dense. Plain keyboard characters, sorted by how much "ink" they use.
-  const RAMP = "  .:-~=+*?!7%8@0";   // a space means "leave this spot black"
+  let RAMP = "  .:-~=+*?!7%8@0";
+
+const RAMPS = {
+  classic: "  .:-~=+*?!7%8@0",
+  dense: " .,:;irsXA253hMHGS#9B&@",
+  minimal: " .:-=+*#@"
+};  // a space means "leave this spot black"
   const BG_RAMP = " .,:;~-";           // characters for the drifting backdrop
   const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@$&01";
   const FONT = "'Courier New', ui-monospace, Menlo, monospace";
@@ -37,6 +43,8 @@
   let mouseRadius = 180;
   let grain = null;
   let startTime = performance.now();
+  let selectedPalette = "original";
+  let motionEnabled = true;
   let debug = false;
 
   // Mouse: raw position, a smoothed position that glides after it, and a 0..1
@@ -327,12 +335,39 @@
       cell.ch = cell.wisp || RAMP[clamp(Math.round(ink * (RAMP.length - 1)), 0, RAMP.length - 1)];
 
       // Colour: the photo's own colour, a little more saturated, at the brightness of the tone.
-      const grey = (R + G + B) / 3, sat = 1.35;
-      let r = grey + (R - grey) * sat, g = grey + (G - grey) * sat, b = grey + (B - grey) * sat;
-      const m = Math.max(r, g, b, 1);
-      const value = theme === "dark" ? 120 + ink * 135 : 110 - ink * 100;
-      r = clamp((r / m) * value, 0, 255) | 0; g = clamp((g / m) * value, 0, 255) | 0; b = clamp((b / m) * value, 0, 255) | 0;
-      cell.color = `rgb(${r},${g},${b})`;
+const palettes = {
+  emerald: [90, 230, 150],
+  ice: [110, 205, 255],
+  sunset: [255, 150, 105]
+};
+
+if (selectedPalette === "original") {
+  const grey = (R + G + B) / 3, sat = 1.35;
+  let r = grey + (R - grey) * sat;
+  let g = grey + (G - grey) * sat;
+  let b = grey + (B - grey) * sat;
+  const m = Math.max(r, g, b, 1);
+  const value = theme === "dark" ? 120 + ink * 135 : 110 - ink * 100;
+
+  r = clamp((r / m) * value, 0, 255) | 0;
+  g = clamp((g / m) * value, 0, 255) | 0;
+  b = clamp((b / m) * value, 0, 255) | 0;
+
+  cell.color = `rgb(${r},${g},${b})`;
+} else {
+  const [r, g, b] = palettes[selectedPalette];
+  const brightness = theme === "dark"
+    ? 0.35 + ink * 0.85
+    : 0.15 + ink * 0.65;
+
+  cell.color = `rgb(${
+    clamp(r * brightness, 0, 255) | 0
+  },${
+    clamp(g * brightness, 0, 255) | 0
+  },${
+    clamp(b * brightness, 0, 255) | 0
+  })`;
+}
     }
     // Film grain texture, made once.
     grain = document.createElement("canvas");
@@ -381,7 +416,7 @@
     requestAnimationFrame(frame);
     const W = window.innerWidth, H = window.innerHeight;
     const t = (now - startTime) / 1000;
-    const motion = calib && !calib.done ? 0 : reduceMotion ? 0.2 : 1;   // hold still during set-up
+    const motion = !motionEnabled ? 0 : calib && !calib.done ? 0 : reduceMotion ? 0.2 : 1; // hold still during set-up
     const dark = theme === "dark";
     const S = stage;
 
@@ -665,8 +700,24 @@
   // ---------- Choosing a photo in the browser ----------
   // Nothing is uploaded anywhere: the photo is read and drawn right here on your computer.
   const welcome = document.getElementById("welcome");
+  const controls = document.getElementById("controls");
   const toast = document.getElementById("toast");
+  const mobileToggle = document.getElementById("mobile-controls-toggle");
+
+if (mobileToggle && controls) {
+  mobileToggle.addEventListener("click", () => {
+    const isOpen = controls.classList.toggle("is-open");
+
+    mobileToggle.textContent = isOpen ? "×" : "☰";
+    mobileToggle.setAttribute("aria-expanded", String(isOpen));
+    mobileToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Close controls" : "Open controls"
+    );
+  });
+}
   const showToast = (html) => { toast.innerHTML = html; toast.hidden = !html; };
+  
 
   function loadFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
@@ -676,6 +727,8 @@
       const base = window.PORTRAIT_SETTINGS || {};
       load(reader.result, { face: base.face || { x: 0.5, y: 0.42, w: 0.18, h: 0.28 }, wind: base.wind });
       if (welcome) welcome.hidden = true;
+      if (controls) controls.hidden = false;
+      if (mobileToggle) mobileToggle.hidden = false;
       showToast("Photo loaded. Press <b>C</b> and click your eyes and chin to switch on blinking and eye-tracking.");
       setTimeout(() => { if (!calib) showToast(""); }, 8000);
     };
@@ -720,6 +773,54 @@
     calib = { done: true };
   }
 
+  // ---------- UI Controls ----------
+const styleSelect = document.getElementById("ascii-style");
+const colorSelect = document.getElementById("ascii-color");
+const themeButton = document.getElementById("theme-toggle");
+const motionButton = document.getElementById("motion-toggle");
+const restartButton = document.getElementById("restart-animation");
+const exportButton = document.getElementById("export-image");
+
+if (styleSelect) {
+  styleSelect.addEventListener("change", () => {
+    RAMP = RAMPS[styleSelect.value] || RAMPS.classic;
+    build();
+  });
+}
+
+if (colorSelect) {
+  colorSelect.addEventListener("change", () => {
+    selectedPalette = colorSelect.value;
+    applyTheme();
+  });
+}
+
+if (themeButton) {
+  themeButton.addEventListener("click", () => {
+    theme = theme === "dark" ? "paper" : "dark";
+    localStorage.setItem("ascii-theme", theme);
+    applyTheme();
+  });
+}
+
+if (motionButton) {
+  motionButton.addEventListener("click", () => {
+    motionEnabled = !motionEnabled;
+    motionButton.textContent = `Motion: ${motionEnabled ? "On" : "Off"}`;
+  });
+}
+
+if (restartButton) {
+  restartButton.addEventListener("click", () => {
+    startTime = performance.now();
+  });
+}
+
+if (exportButton) {
+  exportButton.addEventListener("click", () => {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "s" }));
+  });
+}
   // ---------- Interaction ----------
   const setMouse = (x, y) => {
     if (!mouse.active && mouse.presence < 0.05) { mouse.sx = x; mouse.sy = y; }  // no swoop in from far away
@@ -729,7 +830,7 @@
   document.addEventListener("pointerleave", () => { mouse.active = false; });
   window.addEventListener("blur", () => { mouse.active = false; });
   window.addEventListener("pointerdown", (e) => {
-    if (e.target.closest && e.target.closest("#welcome, #toast pre")) return;
+    if (e.target.closest && e.target.closest("#welcome, #controls, #toast pre")) return;
     if (calib && calib.done) { calib = null; showToast(""); return; }
     if (calib) { calibClick(e.clientX, e.clientY); return; }
     setMouse(e.clientX, e.clientY);
@@ -737,6 +838,7 @@
   });
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
+    if (e.target.matches("input, textarea, select")) return;
     if (k === "t") { theme = theme === "dark" ? "paper" : "dark"; localStorage.setItem("ascii-theme", theme); applyTheme(); }
     if (k === "s") {   // save the current frame
       const dpr = canvas.width / window.innerWidth;
