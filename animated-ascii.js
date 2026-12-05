@@ -716,6 +716,37 @@ if (mobileToggle && controls) {
     );
   });
 }
+
+// Close mobile controls when clicking outside
+document.addEventListener("click", (event) => {
+  if (!mobileToggle || !controls) return;
+  if (window.innerWidth > 600) return;
+  if (!controls.classList.contains("is-open")) return;
+
+  if (
+    !controls.contains(event.target) &&
+    !mobileToggle.contains(event.target)
+  ) {
+    closeMobileControls();
+  }
+});
+
+// Close mobile controls with Escape
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeMobileControls();
+  }
+});
+
+function closeMobileControls() {
+  if (!mobileToggle || !controls) return;
+
+  controls.classList.remove("is-open");
+  mobileToggle.textContent = "☰";
+  mobileToggle.setAttribute("aria-expanded", "false");
+  mobileToggle.setAttribute("aria-label", "Open controls");
+}
+
   const showToast = (html) => { toast.innerHTML = html; toast.hidden = !html; };
   
 
@@ -776,16 +807,20 @@ if (mobileToggle && controls) {
   // ---------- UI Controls ----------
 const styleSelect = document.getElementById("ascii-style");
 const colorSelect = document.getElementById("ascii-color");
+
+if (styleSelect) {
+  styleSelect.addEventListener("change", () => {
+    RAMP = RAMPS[styleSelect.value];
+    applyTheme();
+  });
+}
 const themeButton = document.getElementById("theme-toggle");
 const motionButton = document.getElementById("motion-toggle");
 const restartButton = document.getElementById("restart-animation");
 const exportButton = document.getElementById("export-image");
 
-if (styleSelect) {
-  styleSelect.addEventListener("change", () => {
-    RAMP = RAMPS[styleSelect.value] || RAMPS.classic;
-    build();
-  });
+if (exportButton) {
+  exportButton.addEventListener("click", exportPNG);
 }
 
 if (colorSelect) {
@@ -816,11 +851,6 @@ if (restartButton) {
   });
 }
 
-if (exportButton) {
-  exportButton.addEventListener("click", () => {
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "s" }));
-  });
-}
   // ---------- Interaction ----------
   const setMouse = (x, y) => {
     if (!mouse.active && mouse.presence < 0.05) { mouse.sx = x; mouse.sy = y; }  // no swoop in from far away
@@ -836,18 +866,39 @@ if (exportButton) {
     setMouse(e.clientX, e.clientY);
     ripples.push({ x: e.clientX, y: e.clientY, t: (performance.now() - startTime) / 1000 });
   });
+
+  function exportPNG() {
+  const dpr = canvas.width / window.innerWidth;
+  const out = document.createElement("canvas");
+
+  out.width = Math.round(stage.w * dpr);
+  out.height = Math.round(stage.h * dpr);
+
+  out.getContext("2d").drawImage(
+    canvas,
+    stage.x * dpr,
+    stage.y * dpr,
+    out.width,
+    out.height,
+    0,
+    0,
+    out.width,
+    out.height
+  );
+
+  const a = document.createElement("a");
+  a.download = "animated-ascii-portrait.png";
+  a.href = out.toDataURL("image/png");
+  a.click();
+}
+
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (e.target.matches("input, textarea, select")) return;
     if (k === "t") { theme = theme === "dark" ? "paper" : "dark"; localStorage.setItem("ascii-theme", theme); applyTheme(); }
-    if (k === "s") {   // save the current frame
-      const dpr = canvas.width / window.innerWidth;
-      const out = document.createElement("canvas");
-      out.width = Math.round(stage.w * dpr); out.height = Math.round(stage.h * dpr);
-      out.getContext("2d").drawImage(canvas, stage.x * dpr, stage.y * dpr, out.width, out.height, 0, 0, out.width, out.height);
-      const a = document.createElement("a");
-      a.download = "animated-ascii-portrait.png"; a.href = out.toDataURL("image/png"); a.click();
-    }
+    if (k === "s") {
+  exportPNG();
+}
     if (k === "r") startTime = performance.now();
     if (k === "d") debug = !debug;
     if (k === "c") startCalib();
