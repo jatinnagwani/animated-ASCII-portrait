@@ -92,6 +92,9 @@
     <button id="motion-toggle">Motion: On</button>
     <button id="restart-animation">Restart</button>
     <button id="export-image">Export PNG ↗</button>
+    <button id="export-gif">Export GIF ↗</button>
+    <button id="upload-another">Upload Another Image ↗</button>
+    <input id="replace-picker" type="file" accept="image/*" hidden />
   </div>
 
   <div class="shortcut-guide">
@@ -107,6 +110,7 @@
 
   <script src="portrait.js"></script>
   <script src="my-portrait.js" onerror="this.remove()"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gifshot@0.4.5/dist/gifshot.min.js"></script>
   <script src="animated-ascii.js"></script>
 </body>
 </html>

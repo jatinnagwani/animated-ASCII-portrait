@@ -768,6 +768,21 @@ function closeMobileControls() {
   window.addEventListener("dragover", (e) => e.preventDefault());
   window.addEventListener("drop", (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
   const picker = document.getElementById("picker");
+  const replacePicker = document.getElementById("replace-picker");
+const uploadAnotherButton = document.getElementById("upload-another");
+
+if (uploadAnotherButton && replacePicker) {
+  uploadAnotherButton.addEventListener("click", () => {
+    replacePicker.click();
+  });
+
+  replacePicker.addEventListener("change", () => {
+    if (replacePicker.files[0]) {
+      loadFile(replacePicker.files[0]);
+      replacePicker.value = "";
+    }
+  });
+}
   if (picker) picker.addEventListener("change", () => loadFile(picker.files[0]));
 
   // ---------- Set-up mode (press C): click left eye, right eye, chin ----------
@@ -818,6 +833,11 @@ const themeButton = document.getElementById("theme-toggle");
 const motionButton = document.getElementById("motion-toggle");
 const restartButton = document.getElementById("restart-animation");
 const exportButton = document.getElementById("export-image");
+const exportGifButton = document.getElementById("export-gif");
+
+if (exportGifButton) {
+  exportGifButton.addEventListener("click", exportGIF);
+}
 
 if (exportButton) {
   exportButton.addEventListener("click", exportPNG);
@@ -886,11 +906,70 @@ if (restartButton) {
     out.height
   );
 
+  
+
   const a = document.createElement("a");
   a.download = "animated-ascii-portrait.png";
   a.href = out.toDataURL("image/png");
   a.click();
 }
+async function exportGIF() {
+  const button = document.getElementById("export-gif");
+
+  if (!window.gifshot) {
+    showToast("GIF exporter failed to load. Check your internet connection.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Recording...";
+
+  const scale = Math.min(1, 640 / stage.w);
+  const width = Math.round(stage.w * scale);
+  const height = Math.round(stage.h * scale);
+
+  const out = document.createElement("canvas");
+  out.width = width;
+  out.height = height;
+
+  const outCtx = out.getContext("2d");
+  const frames = [];
+
+  for (let i = 0; i < 24; i++) {
+    outCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, width, height);
+    frames.push(out.toDataURL("image/png"));
+
+    await new Promise(resolve => setTimeout(resolve, 120));
+  }
+
+  showToast("Creating your GIF...");
+
+  window.gifshot.createGIF({
+    images: frames,
+    gifWidth: width,
+    gifHeight: height,
+    interval: 0.12,
+    numWorkers: 2
+  }, function (result) {
+    console.log("GIF RESULT:", result);
+    button.disabled = false;
+    button.textContent = "Export GIF ↗";
+
+    if (result.error) {
+      showToast("GIF export failed. Please try again.");
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.download = "animated-ascii-portrait.gif";
+    link.href = result.image;
+    link.click();
+
+    showToast("GIF exported successfully!");
+    setTimeout(() => showToast(""), 3000);
+  });
+}
+
 
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
